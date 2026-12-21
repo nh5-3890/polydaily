@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="PolyDaily v2" />
+<meta name="theme-color" content="#F6F7FB" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>PolyDaily v2 · 四語專注微學</title>
+<style>
+:root{--bg-outer:#E2E8F0;--bg-app:#F6F7FB;--surface:#fff;--surface-soft:#F1F5F9;--text-main:#0F172A;--text-muted:#64748B;--border:#E2E8F0;--accent:#3B82F6;--accent-soft:#EFF6FF;--accent-border:#BFDBFE;--radius-lg:24px;--radius-md:16px;--radius-pill:999px;--shadow-sm:0 2px 8px rgba(15,23,42,.04)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;width:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg-outer);color:var(--text-main);overflow:hidden}
+button,input,select{font-family:inherit;font-size:inherit;border:none;background:none;color:inherit}
+button{cursor:pointer}button:active{transform:scale(.98)}button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.phone-frame{width:100%;height:100dvh;max-width:430px;margin:0 auto;background:var(--bg-app);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:500px){body{display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at top left,#E2E8F0,#CBD5E1)}.phone-frame{height:min(92vh,868px);border-radius:38px;box-shadow:0 28px 65px -15px rgba(15,23,42,.25),0 0 0 8px #fff}}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 96px}.scroll-area::-webkit-scrollbar{display:none}
+.stack{display:flex;flex-direction:column;gap:14px}.stack-sm{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:8px}.between{display:flex;align-items:center;justify-content:space-between;gap:8px}.wrap{flex-wrap:wrap}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.grid-1{display:grid;grid-template-columns:1fr;gap:8px}
+.hidden{display:none!important}
+.card{background:var(--surface);border-radius:var(--radius-lg);padding:18px;border:1px solid rgba(226,232,240,.9);box-shadow:var(--shadow-sm)}
+.card-soft{background:var(--surface-soft);border-radius:var(--radius-md);padding:12px;border:1px solid var(--border)}
+.card-done{background:linear-gradient(135deg,#FFFBEB,#fff 50%,#ECFDF5);border:1px solid #FDE68A}
+.title-xl{font-size:22px;font-weight:800;line-height:1.25}.title-lg{font-size:18px;font-weight:800;line-height:1.3}.title-md{font-size:15px;font-weight:700}
+.text-sm{font-size:13px;color:var(--text-muted);line-height:1.5}.text-xs{font-size:12px;color:var(--text-muted);line-height:1.45}.bold{font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;background:var(--surface);border:1px solid var(--border)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--radius-pill);font-size:11px;font-weight:700}
+.badge-accent{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)}.badge-ai{background:#F3E8FF;color:#7E22CE}
+.badge-streak{background:#FFF7ED;color:#C2410C;border:1px solid #FFEDD5}.badge-freeze{background:#F0F9FF;color:#0369A1;border:1px solid #E0F2FE}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:var(--radius-md);font-size:13.5px;font-weight:700;transition:transform .12s}
+.btn-full{width:100%}.btn-sm{padding:7px 12px;font-size:12px;border-radius:12px}
+.btn-accent{background:var(--accent);color:#fff}.btn-soft{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)}
+.btn-outline{background:var(--surface);border:1px solid var(--border)}.btn-dark{background:#0F172A;color:#fff}.btn-green{background:#059669;color:#fff}
+.btn-amber{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}.btn-green-soft{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}.btn-rose{background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.lang-card{width:100%;text-align:left;background:var(--surface);border-radius:22px;padding:18px;border:2px solid transparent;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.flag-box{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;z-index:30}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:12px;font-size:11px;font-weight:700;color:#64748B}
+.tab-btn.active{color:var(--accent)}.tab-btn svg{width:21px;height:21px}
+.ring-wrap{position:relative;width:164px;height:164px;margin:0 auto;display:flex;align-items:center;justify-content:center}.ring-center{position:absolute;text-align:center}
+.ring-progress{transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1);transform-origin:50% 50%;transform:rotate(-90deg)}
+.chip-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.chip-scroll::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 13px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;background:var(--surface);border:1px solid var(--border);color:#475569}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.template-box{background:var(--accent-soft);border:1px dashed var(--accent);border-radius:var(--radius-md);padding:16px;text-align:center;font-size:18px;font-weight:800;line-height:1.5}
+.slot{display:inline-block;padding:2px 10px;margin:0 2px;border-radius:10px;background:#fff;color:var(--accent);border:1px solid var(--accent-border);min-width:64px}
+.bubble{max-width:86%;padding:12px 14px;border-radius:20px;font-size:14px;line-height:1.45}
+.bubble-ai{align-self:flex-start;background:#fff;border:1px solid var(--border);border-bottom-left-radius:6px}
+.bubble-user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:6px}
+.modal-backdrop{position:absolute;inset:0;z-index:45;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:500px){.modal-backdrop{align-items:center;padding:16px}}
+.modal-sheet{width:100%;max-height:88%;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:20px}
+@media(min-width:500px){.modal-sheet{border-radius:26px}}
+.toast{position:absolute;top:14px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:60;width:90%;max-width:380px;background:rgba(15,23,42,.94);color:#fff;padding:11px 16px;border-radius:16px;font-size:12.5px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.input-field{width:100%;padding:11px 13px;border-radius:14px;border:1px solid #CBD5E1;background:#fff;font-size:16px;outline:none}
+.input-field:focus{border-color:var(--accent)}
+@keyframes pulseMic{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.45)}50%{box-shadow:0 0 0 12px rgba(16,185,129,0)}}
+.mic-active{animation:pulseMic 1.2s infinite;background:#047857!important}
+@media(prefers-reduced-motion:reduce){.ring-progress,.mic-active{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="phone-frame" id="app">
+  <main class="scroll-area" id="main-content"></main>
+  <nav class="tab-bar hidden" id="bottom-nav" aria-label="主要導覽">
+    <button class="tab-btn active" data-act="tab" data-a="today"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg><span>首頁</span></button>
+    <button class="tab-btn" data-act="tab" data-a="cards"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg><span>單字</span></button>
+    <button class="tab-btn" data-act="tab" data-a="lab"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg><span>句型</span></button>
+    <button class="tab-btn" data-act="tab" data-a="read"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span>閱讀</span></button>
+    <button class="tab-btn" data-act="tab" data-a="speak"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg><span>口說</span></button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop hidden" id="modal-root"></div>
+</div>
+
+<script src="content.js"></script>
+<script>
+(function () {
+"use strict";
+
+/* ===== 1. Storage & helpers ===== */
+const mem = {};
+function safeGet(k, f) { try { const v = localStorage.getItem(k); return v !== null ? v : f; } catch (e) { return k in mem ? mem[k] : f; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function str(v) { return v == null ? "" : String(v); }
+// data-* attribute builder: values are only HTML-escaped, never concatenated into JS
+function D(act, a, b) { return 'data-act="' + act + '"' + (a != null ? ' data-a="' + esc(a) + '"' : "") + (b != null ? ' data-b="' + esc(b) + '"' : ""); }
+function dateKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function daysBetween(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+function similarity(a, b) {
+  const n = function (s) { return String(s).toLowerCase().replace(/[\s.,!?¿¡。、！？「」]/g, ""); };
+  a = n(a); b = n(b);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const bg = function (s) { const m = {}; for (let i = 0; i < s.length - 1; i++) { const g = s.substr(i, 2); m[g] = (m[g] || 0) + 1; } return m; };
+  const A = bg(a), B = bg(b); let hit = 0, ta = 0, tb = 0;
+  Object.keys(A).forEach(function (g) { ta += A[g]; if (B[g]) hit += Math.min(A[g], B[g]); });
+  Object.keys(B).forEach(function (g) { tb += B[g]; });
+  return ta + tb ? (2 * hit) / (ta + tb) : 0;
+}
+
+/* ===== 2. Languages ===== */
+const LANGS = {
+  ko: { code: "ko", name: "韓文", native: "한국어", flag: "🇰🇷", tts: "ko-KR", desc: "旅遊點餐、韓劇日常", color: "#3b82f6", soft: "#eff6ff", border: "#bfdbfe", hasReading: true },
+  ja: { code: "ja", name: "日文", native: "日本語", flag: "🇯🇵", tts: "ja-JP", desc: "日本自由行、生活會話", color: "#f43f5e", soft: "#fff1f2", border: "#fecdd3", hasReading: true },
+  es: { code: "es", name: "西班牙文", native: "Español", flag: "🇪🇸", tts: "es-ES", desc: "熱情問候、咖啡與旅行", color: "#d97706", soft: "#fffbeb", border: "#fde68a", hasReading: false },
+  en: { code: "en", name: "英文", native: "English", flag: "🇺🇸", tts: "en-US", desc: "道地口語、職場與旅遊", color: "#059669", soft: "#ecfdf5", border: "#a7f3d0", hasReading: false }
+};
+const LANG_ORDER = ["ko", "ja", "es", "en"];
+
+/* ===== 3. Content ===== */
+if (!window.POLY_CONTENT) { document.getElementById("main-content").innerHTML = '<div class="card"><h2 class="title-lg">找不到題庫</h2><p class="text-sm">請確認 content.js 與本檔放在同一個資料夾。</p></div>'; throw new Error("content.js missing"); }
+const BASE_VOCAB = window.POLY_CONTENT.BASE_VOCAB, BASE_LAB = window.POLY_CONTENT.BASE_LAB, BASE_READ = window.POLY_CONTENT.BASE_READ, BASE_SPEAK = window.POLY_CONTENT.BASE_SPEAK, EXTRA_MISSIONS = window.POLY_CONTENT.EXTRA_MISSIONS;
+
+/* ===== 4. State ===== */
+const STATE_KEY = "polydaily_v2_clean_state";
+const GEN_KEY = "polydaily_v2_clean_gen";
+const API_KEY_STORAGE = "polydaily_gemini_key";
+const API_MODEL_STORAGE = "polydaily_gemini_model";
+
+function emptyProg() { return { vocabDone: 0, readLabDone: 0, speakingDone: 0, vocabIds: [], readLabIds: [], speakIds: [] }; }
+function defaultState() {
+  const p = {}; LANG_ORDER.forEach(function (c) { p[c] = emptyProg(); });
+  return { v: 2, vocabGoal: 3, activeLang: null, streak: 0, freezePasses: 2, lastDate: "", lastDone: "", progress: p };
+}
+function loadState() {
+  const d = defaultState();
+  try { const raw = safeGet(STATE_KEY, ""); if (raw) { const p = JSON.parse(raw); if (p && typeof p === "object") Object.assign(d, p); } } catch (e) {}
+  if (!d.progress || typeof d.progress !== "object") d.progress = {};
+  LANG_ORDER.forEach(function (c) { d.progress[c] = Object.assign(emptyProg(), d.progress[c] || {}); });
+  return d;
+}
+function loadGenerated() {
+  const d = { vocab: {}, readings: {}, missions: {} };
+  LANG_ORDER.forEach(function (c) { d.vocab[c] = []; d.readings[c] = []; d.missions[c] = []; });
+  try {
+    const raw = safeGet(GEN_KEY, "");
+    if (raw) { const p = JSON.parse(raw); ["vocab", "readings", "missions"].forEach(function (k) { LANG_ORDER.forEach(function (c) { if (p && p[k] && Array.isArray(p[k][c])) d[k][c] = p[k][c]; }); }); }
+  } catch (e) {}
+  return d;
+}
+function saveState() { try { safeSet(STATE_KEY, JSON.stringify(state)); } catch (e) {} }
+function saveGenerated() { try { safeSet(GEN_KEY, JSON.stringify(generated)); } catch (e) {} }
+
+const state = loadState();
+const generated = loadGenerated();
+
+// Daily rollover: reset progress each new day; use freeze passes for missed days, else streak resets
+function rollover() {
+  const t = dateKey();
+  if (state.lastDate === t) return;
+  if (state.lastDone) {
+    const gap = daysBetween(state.lastDone, t);
+    if (gap > 1) {
+      const missed = gap - 1;
+      if (state.freezePasses >= missed) { state.freezePasses -= missed; state.lastDone = dateKey(new Date(Date.now() - 86400000)); }
+      else state.streak = 0;
+    }
+  }
+  LANG_ORDER.forEach(function (c) { state.progress[c] = emptyProg(); });
+  state.lastDate = t;
+  saveState();
+}
+rollover();
+
+let currentTab = "today", lastRenderedTab = null;
+let cardIdx = 0, crossPeekOpen = false, againQueue = [];
+let labIdx = 0, selectedBlock = null;
+let readIdx = 0, readShowPinyin = true, readShowZh = true;
+let missionIdx = 0, speakTurn = 0, speakHistory = [], speakHints = {}, speakDone = false, isListening = false;
+let toastTimer = null;
+
+/* ===== 5. Helpers ===== */
+function applyTheme(lang) {
+  const m = LANGS[lang] || LANGS.ko, s = document.documentElement.style;
+  s.setProperty("--accent", m.color); s.setProperty("--accent-soft", m.soft); s.setProperty("--accent-border", m.border);
+}
+function showToast(msg) {
+  const el = document.getElementById("toast"); if (!el) return;
+  el.textContent = msg; el.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+}
+function pickVoice(tl) {
+  const vs = window.speechSynthesis.getVoices() || [], t = tl.toLowerCase();
+  return vs.filter(function (v) { return v.lang && v.lang.replace("_", "-").toLowerCase() === t; })[0] ||
+         vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(t.slice(0, 2)) === 0; })[0];
+}
+function speakText(text, langCode) {
+  try {
+    if (!("speechSynthesis" in window)) { showToast("此裝置不支援語音朗讀，請參考文字發音"); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text || ""));
+    u.lang = (LANGS[langCode] && LANGS[langCode].tts) || "en-US";
+    const v = pickVoice(u.lang); if (v) u.voice = v;
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  } catch (e) { showToast("語音播放失敗，請稍後再試"); }
+}
+function getAllVocab(l) { return (generated.vocab[l] || []).concat(BASE_VOCAB[l] || []); }
+function getAllReadings(l) { return (generated.readings[l] || []).concat(BASE_READ[l] || []); }
+function getAllMissions(l) { return (generated.missions[l] || []).concat(BASE_SPEAK[l] || []); }
+function getProg(lang) {
+  const c = lang || state.activeLang;
+  if (!c || !LANGS[c]) return emptyProg();
+  state.progress[c] = Object.assign(emptyProg(), state.progress[c] || {});
+  return state.progress[c];
+}
+function vocabGoal() { return Math.max(1, Math.min(50, parseInt(state.vocabGoal, 10) || 3)); }
+// 實際目標不會超過該語言現有的單字卡數，避免永遠達不到
+function effGoal(lang) { return Math.min(vocabGoal(), Math.max(1, getAllVocab(lang || state.activeLang).length)); }
+function getOverallPct(lang) {
+  const p = getProg(lang);
+  return Math.round(((Math.min(p.vocabDone / effGoal(lang), 1) + Math.min(p.readLabDone, 1) + Math.min(p.speakingDone, 1)) / 3) * 100);
+}
+function checkStreak() {
+  const t = dateKey();
+  if (state.lastDone === t || getOverallPct(state.activeLang) < 100) return;
+  state.streak += 1; state.lastDone = t;
+  if (state.streak % 7 === 0) state.freezePasses = Math.min(state.freezePasses + 1, 3);
+  showToast("🔥 今日達標！連續學習 " + state.streak + " 天");
+}
+function commitProgress() { checkStreak(); saveState(); }
+function initSpeakHistory() {
+  const ms = getAllMissions(state.activeLang);
+  if (missionIdx >= ms.length) missionIdx = 0;
+  const m = ms[missionIdx];
+  speakTurn = 0; speakDone = false; speakHints = {};
+  speakHistory = m && m.turns && m.turns[0] ? [{ sender: "ai", turn: m.turns[0] }] : [];
+}
+
+/* ===== 6. Renderers ===== */
+function topBar() {
+  const m = LANGS[state.activeLang];
+  return '<div class="between"><button class="pill" ' + D("picker") + ' aria-label="切換語言">' + m.flag + " " + m.name + ' ▾</button>' +
+    '<div class="row"><span class="badge badge-streak" title="連續天數">🔥 ' + state.streak + '</span><span class="badge badge-freeze" title="連勝保護">❄️ ' + state.freezePasses + '</span>' +
+    '<button class="icon-btn" ' + D("settings") + ' aria-label="設定">⚙️</button></div></div>';
+}
+function speakBtn(text, lang, cls, label) {
+  return '<button class="' + (cls || "icon-btn") + '" ' + D("speak", text, lang) + ' aria-label="播放發音">' + (label || "🔊") + '</button>';
+}
+function renderPicker() {
+  document.getElementById("bottom-nav").classList.add("hidden");
+  return '<div class="stack" style="padding-top:26px"><div style="text-align:center;margin-bottom:8px">' +
+    '<div class="badge badge-accent" style="margin-bottom:10px">PolyDaily v2 · 四語專注微學</div>' +
+    '<h1 class="title-xl">今天想專注哪個語言？</h1><p class="text-sm" style="margin-top:6px">一次專心一個語言，介面清爽不混亂；需要時再偷看其他語言怎麼說。</p></div>' +
+    '<div class="stack">' + LANG_ORDER.map(function (c) {
+      const m = LANGS[c];
+      return '<button class="lang-card" style="border-color:' + (state.activeLang === c ? m.color : "transparent") + '" ' + D("lang", c) + '>' +
+        '<div class="row" style="gap:12px"><div class="flag-box" style="background:' + m.soft + '">' + m.flag + '</div><div><div class="row"><span class="title-md">' + m.name + '</span><span class="text-xs">' + m.native + '</span></div><p class="text-xs" style="margin-top:3px">' + m.desc + '</p></div></div>' +
+        '<span class="badge" style="background:' + m.soft + ';color:' + m.color + '">' + getOverallPct(c) + '%</span></button>';
+    }).join("") + '</div></div>';
+}
+function renderToday() {
+  const lang = state.activeLang, m = LANGS[lang], p = getProg(lang), pct = getOverallPct(lang);
+  const hasKey = !!safeGet(API_KEY_STORAGE, "");
+  const rings = [[68, m.color, Math.min(p.vocabDone / effGoal(lang), 1)], [52, "#F59E0B", Math.min(p.readLabDone, 1)], [36, "#10B981", Math.min(p.speakingDone, 1)]];
+  const svg = rings.map(function (r) {
+    const c = 2 * Math.PI * r[0];
+    return '<circle cx="82" cy="82" r="' + r[0] + '" fill="none" stroke="#E2E8F0" stroke-width="11"/><circle class="ring-progress" cx="82" cy="82" r="' + r[0] + '" fill="none" stroke="' + r[1] + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + c * (1 - r[2]) + '"/>';
+  }).join("");
+  const nav = function (tab, ico, t, sub) { return '<button class="card" style="text-align:left;padding:14px" ' + D("tab", tab) + '><div style="font-size:20px">' + ico + '</div><div class="title-md" style="margin-top:4px">' + t + '</div><div class="text-xs">' + sub + '</div></button>'; };
+  return '<div class="stack">' + topBar() +
+    '<section class="card" style="text-align:center"><p class="text-xs bold" style="margin-bottom:8px">' + m.flag + ' 今日「' + m.name + '」學習進度</p>' +
+    '<div class="ring-wrap"><svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="今日進度 ' + pct + '%">' + svg + '</svg><div class="ring-center"><div class="title-xl" style="color:' + m.color + '">' + pct + '%</div><div class="text-xs">' + (pct === 100 ? "今日已達標 🎉" : "每天 5 分鐘") + '</div></div></div>' +
+    '<div class="grid-3" style="margin-top:12px"><div class="card-soft" style="padding:8px"><div class="text-xs">單字</div><div class="bold">' + Math.min(p.vocabDone, effGoal(lang)) + ' / ' + effGoal(lang) + '</div></div><div class="card-soft" style="padding:8px"><div class="text-xs">閱讀/句型</div><div class="bold">' + Math.min(p.readLabDone, 1) + ' / 1</div></div><div class="card-soft" style="padding:8px"><div class="text-xs">口說</div><div class="bold">' + Math.min(p.speakingDone, 1) + ' / 1</div></div></div></section>' +
+    '<div class="grid-2">' + nav("cards", "🗂️", "背單字", getAllVocab(lang).length + " 張卡片") + nav("lab", "🧩", "學句型", "互動積木拼句") + nav("read", "📖", "短文閱讀", getAllReadings(lang).length + " 篇小短文") + nav("speak", "🎙️", "練口說", "回合制微任務") + '</div>' +
+    '<section class="card stack-sm ' + (pct === 100 ? "card-done" : "") + '"><div class="between"><div><div class="title-md">' + (pct === 100 ? "🎉 已達標！加碼繼續學" : "✨ 加碼繼續學 (Bonus)") + '</div><div class="text-xs">' + (hasKey ? "已設定 Gemini API，即時生成全新內容" : "未設定 API Key，將使用內建加碼題庫") + '</div></div><button class="btn btn-sm btn-outline" ' + D("settings") + '>' + (hasKey ? "🔑 已設定" : "🔑 設定") + '</button></div>' +
+    '<div class="grid-1" style="margin-top:6px"><button class="btn btn-soft btn-full between" ' + D("gen", "vocab") + '><span>+3 新單字（含跨語對照）</span><span>→</span></button><button class="btn btn-amber btn-full between" ' + D("gen", "reading") + '><span>+1 新短文閱讀</span><span>→</span></button><button class="btn btn-green-soft btn-full between" ' + D("gen", "mission") + '><span>+1 新口說任務</span><span>→</span></button></div></section></div>';
+}
+function renderCards() {
+  const lang = state.activeLang, m = LANGS[lang], list = getAllVocab(lang);
+  if (cardIdx >= list.length) cardIdx = 0;
+  const card = list[cardIdx];
+  const peek = crossPeekOpen ? '<div class="stack-sm" style="margin-top:10px">' + LANG_ORDER.filter(function (c) { return c !== lang; }).map(function (oc) {
+    const om = LANGS[oc], o = (card.cross && card.cross[oc]) || { word: "—", reading: "此語言暫無對照" };
+    return '<div class="card-soft between"><div><span class="badge" style="background:' + om.soft + ';color:' + om.color + '">' + om.flag + " " + om.name + '</span><div class="title-md" style="margin-top:4px">' + esc(o.word) + '</div><div class="text-xs">' + esc(o.reading) + '</div></div>' + (o.word !== "—" ? speakBtn(o.word, oc) : "") + '</div>';
+  }).join("") + '</div>' : "";
+  const queued = againQueue.length ? '<span class="badge badge-freeze">待複習 ' + againQueue.length + '</span>' : "";
+  return '<div class="stack">' + topBar() +
+    '<div class="between"><div><h1 class="title-lg">' + m.name + '單字</h1><p class="text-xs">專注單一語言，隨時展開偷看其他語言</p></div><button class="btn btn-sm btn-outline" ' + D("gen", "vocab") + '>✨ AI 生成</button></div>' +
+    '<section class="card stack"><div class="between"><div class="row"><span class="badge badge-accent">' + m.flag + " " + m.name + '</span>' + (card.isAI ? '<span class="badge badge-ai">AI 新內容</span>' : "") + queued + '</div><span class="text-xs bold">' + (cardIdx + 1) + " / " + list.length + '</span></div>' +
+    '<div style="text-align:center;padding:16px 8px"><div style="font-size:32px;font-weight:800">' + esc(card.word) + '</div><div class="text-sm" style="margin-top:4px">' + esc(card.reading) + '</div>' +
+    speakBtn(card.word, lang, "btn btn-soft btn-sm", "🔊 播放發音").replace('class="btn btn-soft btn-sm"', 'class="btn btn-soft btn-sm" style="margin-top:12px"') +
+    '<div style="margin-top:16px;padding-top:14px;border-top:1px dashed #E2E8F0"><div class="title-lg">' + esc(card.meaning) + '</div><div class="text-xs" style="margin-top:4px">💡 ' + esc(card.hint) + '</div></div></div>' +
+    '<div class="grid-2"><button class="btn btn-rose" ' + D("next", "0") + '>再一次</button><button class="btn btn-green" ' + D("next", "1") + '>記住了 ✓</button></div>' +
+    '<div style="border-top:1px solid #F1F5F9;padding-top:12px"><button class="btn btn-outline btn-full between btn-sm" ' + D("peek") + ' aria-expanded="' + crossPeekOpen + '"><span>🌐 看看其他語言怎麼說</span><span>' + (crossPeekOpen ? "收起 ▲" : "展開 ▼") + '</span></button>' + peek + '</div></section></div>';
+}
+function renderLab() {
+  const lang = state.activeLang, m = LANGS[lang], items = BASE_LAB[lang] || [];
+  if (labIdx >= items.length) labIdx = 0;
+  const it = items[labIdx], blk = selectedBlock && it.blocks.indexOf(selectedBlock) >= 0 ? selectedBlock : it.blocks[0];
+  const assembled = it.template.replaceAll("{0}", blk);
+  const disp = esc(it.template).replaceAll("{0}", '<span class="slot">' + esc(blk) + "</span>");
+  return '<div class="stack">' + topBar() + '<div><h1 class="title-lg">' + m.name + '句型積木</h1><p class="text-xs">點選下方詞彙方塊拼出句子並聽發音</p></div>' +
+    '<div class="chip-scroll">' + items.map(function (x, i) { return '<button class="chip ' + (i === labIdx ? "active" : "") + '" ' + D("lab", i) + '>' + esc(x.title) + '</button>'; }).join("") + '</div>' +
+    '<section class="card stack"><div class="between"><span class="badge badge-accent">' + esc(it.pattern) + '</span><span class="text-xs bold">' + esc(it.title) + '</span></div>' +
+    '<div class="template-box">' + disp + '</div><div class="text-sm" style="text-align:center">' + esc(it.meaning.replaceAll("{0}", blk)) + '</div>' +
+    '<div class="card-soft text-xs">💡 <b>文法小提示：</b>' + esc(it.tip) + '</div>' +
+    '<div class="grid-2">' + it.blocks.map(function (b) { return '<button class="btn btn-sm ' + (b === blk ? "btn-accent" : "btn-outline") + '" ' + D("block", b) + '>' + esc(b) + '</button>'; }).join("") + '</div>' +
+    '<div class="grid-2"><button class="btn btn-soft" ' + D("speak", assembled, lang) + '>🔊 唸出這句</button><button class="btn btn-green" ' + D("done", "句型練習") + '>完成句型 ✓</button></div></section></div>';
+}
+function renderRead() {
+  const lang = state.activeLang, m = LANGS[lang], stories = getAllReadings(lang);
+  if (readIdx >= stories.length) readIdx = 0;
+  const s = stories[readIdx], full = s.lines.map(function (l) { return l.text; }).join(" ");
+  return '<div class="stack">' + topBar() +
+    '<div class="between"><div><h1 class="title-lg">' + m.name + '短文閱讀</h1><p class="text-xs">1 分鐘生活小短文，輕鬆培養語感</p></div><button class="btn btn-sm btn-outline" ' + D("gen", "reading") + '>✨ AI 生成</button></div>' +
+    '<div class="chip-scroll">' + stories.map(function (st, i) { return '<button class="chip ' + (i === readIdx ? "active" : "") + '" ' + D("read", i) + '>' + (st.isAI ? "✨ " : "") + esc(st.title) + '</button>'; }).join("") + '</div>' +
+    '<article class="card stack"><div class="between"><h2 class="title-lg">' + esc(s.title) + '</h2><div class="row">' + (s.isAI ? '<span class="badge badge-ai">AI 新內容</span>' : "") + '<span class="badge badge-accent">#' + esc(s.tag) + '</span></div></div>' +
+    '<div class="row wrap"><button class="btn btn-sm btn-soft" ' + D("speak", full, lang) + '>🔊 朗讀全文</button>' +
+    (m.hasReading ? '<button class="btn btn-sm ' + (readShowPinyin ? "btn-dark" : "btn-outline") + '" ' + D("pinyin") + '>拼音/假名</button>' : "") +
+    '<button class="btn btn-sm ' + (readShowZh ? "btn-dark" : "btn-outline") + '" ' + D("zh") + '>中文翻譯</button></div>' +
+    '<div class="stack-sm">' + s.lines.map(function (l) {
+      return '<div style="padding:10px 0;border-bottom:1px solid #F1F5F9"><div class="between" style="align-items:flex-start"><div style="font-size:15.5px;font-weight:700;line-height:1.5">' + esc(l.text) + '</div>' +
+        '<button class="icon-btn" style="width:30px;height:30px;font-size:13px" ' + D("speak", l.text, lang) + ' aria-label="播放這句">🔊</button></div>' +
+        (m.hasReading && readShowPinyin && l.reading ? '<div class="text-xs" style="color:' + m.color + ';margin-top:2px">' + esc(l.reading) + '</div>' : "") +
+        (readShowZh ? '<div class="text-xs" style="margin-top:3px">' + esc(l.zh) + '</div>' : "") + '</div>';
+    }).join("") + '</div>' +
+    '<div><div class="text-xs bold" style="margin-bottom:6px">重點單字（點擊可聽發音）</div><div class="row wrap">' +
+    (s.keywords || []).map(function (k) { return '<button class="pill" ' + D("speak", k.word, lang) + '><b>' + esc(k.word) + '</b> <span class="text-xs">' + esc(k.mean) + '</span></button>'; }).join("") + '</div></div>' +
+    '<button class="btn btn-green btn-full" ' + D("done", "短文閱讀") + '>完成這篇閱讀 ✓</button></article></div>';
+}
+function renderSpeak() {
+  const lang = state.activeLang, m = LANGS[lang], ms = getAllMissions(lang);
+  if (missionIdx >= ms.length) missionIdx = 0;
+  const mission = ms[missionIdx];
+  if (!speakHistory.length) initSpeakHistory();
+  const cur = mission.turns[Math.min(speakTurn, mission.turns.length - 1)];
+  return '<div class="stack">' + topBar() +
+    '<div class="between"><div><h1 class="title-lg">' + m.name + '口說微任務</h1><p class="text-xs">' + mission.turns.length + ' 回合角色扮演，輕鬆開口不緊張</p></div><button class="btn btn-sm btn-outline" ' + D("gen", "mission") + '>✨ AI 生成</button></div>' +
+    (ms.length > 1 ? '<div class="chip-scroll">' + ms.map(function (x, i) { return '<button class="chip ' + (i === missionIdx ? "active" : "") + '" ' + D("mission", i) + '>' + (x.isAI ? "✨ " : "") + esc(x.title) + '</button>'; }).join("") + '</div>' : "") +
+    '<section class="card stack-sm"><div class="between"><div class="row"><span class="badge badge-accent">' + esc(mission.title) + " · " + esc(mission.role) + '</span>' + (mission.isAI ? '<span class="badge badge-ai">AI 新內容</span>' : "") + '</div>' +
+    '<span class="text-xs bold" style="color:#059669">' + (speakDone ? "已完成 ✓" : "回合 " + (speakTurn + 1) + " / " + mission.turns.length) + '</span></div><div class="text-xs">🎯 任務：' + esc(mission.goal) + '</div></section>' +
+    '<div class="stack-sm">' + speakHistory.map(function (msg, idx) {
+      if (msg.sender === "user") return '<div class="bubble bubble-user">' + esc(msg.text) + '</div>';
+      const t = msg.turn, open = !!speakHints[idx];
+      return '<div class="bubble bubble-ai stack-sm"><div class="bold">' + esc(t.ai) + '</div><div class="row"><button class="btn btn-sm btn-soft" ' + D("speak", t.ai, lang) + '>🔊 播放</button><button class="btn btn-sm btn-outline" ' + D("hint", idx) + '>' + (open ? "隱藏翻譯" : "👁 翻譯") + '</button></div>' +
+        (open ? '<div class="text-xs" style="border-top:1px dashed #E2E8F0;padding-top:6px">' + (t.reading ? "<div>" + esc(t.reading) + "</div>" : "") + "<div>" + esc(t.meaning) + "</div></div>" : "") + '</div>';
+    }).join("") + '</div>' +
+    (speakDone ? '<section class="card card-done stack-sm"><div class="title-md">🎉 完成口說微任務！</div><div class="text-sm">💡 ' + esc(mission.tip) + '</div><button class="btn btn-dark btn-full" ' + D("restart") + '>再練習一次</button></section>'
+      : '<section class="card stack-sm"><div class="text-xs bold">點選建議回答，或按麥克風開口說：</div><div class="grid-1">' +
+        (cur.suggestions || []).map(function (s) { return '<button class="btn btn-outline btn-full" style="justify-content:flex-start;text-align:left" ' + D("say", s) + '>💬 ' + esc(s) + '</button>'; }).join("") + '</div>' +
+        '<button class="btn btn-green btn-full ' + (isListening ? "mic-active" : "") + '" ' + D("mic") + '>' + (isListening ? "🎙️ 正在聆聽中…" : "🎙️ 按一下開始說話（語音辨識）") + '</button></section>') + '</div>';
+}
+function render() {
+  const c = document.getElementById("main-content"); if (!c) return;
+  if (!state.activeLang || !LANGS[state.activeLang]) { c.innerHTML = renderPicker(); lastRenderedTab = null; return; }
+  applyTheme(state.activeLang);
+  document.getElementById("bottom-nav").classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-a") === currentTab); });
+  const top = c.scrollTop;
+  const lefts = [].map.call(c.querySelectorAll(".chip-scroll"), function (e) { return e.scrollLeft; });
+  const fn = { today: renderToday, cards: renderCards, lab: renderLab, read: renderRead, speak: renderSpeak }[currentTab];
+  c.innerHTML = fn();
+  if (lastRenderedTab === currentTab) {
+    c.scrollTop = top;
+    c.querySelectorAll(".chip-scroll").forEach(function (e, i) { if (lefts[i] != null) e.scrollLeft = lefts[i]; });
+  } else c.scrollTop = 0;
+  lastRenderedTab = currentTab;
+}
+
+/* ===== 7. Gemini & fallback ===== */
+function extractJSON(text) {
+  const m = String(text || "").match(/[\[{][\s\S]*[\]}]/);
+  if (!m) throw new Error("NO_JSON");
+  return JSON.parse(m[0]);
+}
+function callGeminiJSON(prompt) {
+  const key = (safeGet(API_KEY_STORAGE, "") || "").trim();
+  const model = safeGet(API_MODEL_STORAGE, "gemini-2.5-flash") || "gemini-2.5-flash";
+  if (!key) return Promise.reject(new Error("NO_KEY"));
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+  }).then(function (r) { if (!r.ok) throw new Error("HTTP_" + r.status); return r.json(); })
+    .then(function (d) {
+      const p = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts;
+      return extractJSON(p && p[0] && p[0].text);
+    });
+}
+// Validators: throw on bad shape so callers fall back cleanly
+function normVocab(it) {
+  if (!it || !it.word || !it.meaning) throw new Error("BAD_SHAPE");
+  const cross = {};
+  LANG_ORDER.forEach(function (c) { const x = it.cross && it.cross[c]; if (x && x.word) cross[c] = { word: str(x.word), reading: str(x.reading) }; });
+  return { word: str(it.word), reading: str(it.reading), meaning: str(it.meaning), hint: str(it.hint), cross: cross, isAI: true };
+}
+function normReading(d) {
+  if (!d || !Array.isArray(d.lines) || !d.lines.length) throw new Error("BAD_SHAPE");
+  const lines = d.lines.filter(function (l) { return l && l.text; }).map(function (l) { return { text: str(l.text), reading: str(l.reading), zh: str(l.zh) }; });
+  if (!lines.length) throw new Error("BAD_SHAPE");
+  const kws = (Array.isArray(d.keywords) ? d.keywords : []).filter(function (k) { return k && k.word; }).map(function (k) { return { word: str(k.word), mean: str(k.mean) }; });
+  return { title: str(d.title) || "AI 短文", tag: str(d.tag) || "AI", lines: lines, keywords: kws, isAI: true };
+}
+function normMission(d) {
+  if (!d || !Array.isArray(d.turns) || !d.turns.length) throw new Error("BAD_SHAPE");
+  const turns = d.turns.filter(function (t) { return t && t.ai; }).map(function (t) {
+    const sg = (Array.isArray(t.suggestions) ? t.suggestions : []).map(str).filter(Boolean);
+    if (!sg.length) throw new Error("BAD_SHAPE");
+    return { ai: str(t.ai), reading: str(t.reading), meaning: str(t.meaning), suggestions: sg };
+  });
+  if (!turns.length) throw new Error("BAD_SHAPE");
+  return { title: str(d.title) || "AI 任務", role: str(d.role) || "對方", goal: str(d.goal) || "完成對話", turns: turns, tip: str(d.tip) || "多開口，就會越來越自然！", isAI: true };
+}
+function addFallback(kind, lang, topic) {
+  if (kind === "vocab") {
+    const B = {
+      ko: [{ word: "추천", reading: "chucheon", meaning: "推薦", hint: "漢字詞「推薦」", cross: { ja: { word: "おすすめ", reading: "osusume" }, es: { word: "recomendar", reading: "v." }, en: { word: "recommend", reading: "v." } } }, { word: "맛있다", reading: "masitda", meaning: "好吃", hint: "唸起來像「馬西達」", cross: { ja: { word: "おいしい", reading: "oishii" }, es: { word: "delicioso", reading: "adj." }, en: { word: "delicious", reading: "adj." } } }, { word: "잠깐만", reading: "jamkkanman", meaning: "等一下", hint: "韓劇超常用口頭禪", cross: { ja: { word: "ちょっと待って", reading: "chotto matte" }, es: { word: "un momento", reading: "片語" }, en: { word: "just a second", reading: "片語" } } }],
+      ja: [{ word: "おすすめ", reading: "osusume", meaning: "推薦", hint: "點餐必問「おすすめは何ですか」", cross: { ko: { word: "추천", reading: "chucheon" }, es: { word: "recomendar", reading: "v." }, en: { word: "recommend", reading: "v." } } }, { word: "おいしい", reading: "oishii", meaning: "好吃", hint: "漢字是「美味しい」", cross: { ko: { word: "맛있다", reading: "masitda" }, es: { word: "delicioso", reading: "adj." }, en: { word: "delicious", reading: "adj." } } }, { word: "大丈夫", reading: "だいじょうぶ", meaning: "沒關係／沒問題", hint: "不需要袋子也能說", cross: { ko: { word: "괜찮아요", reading: "gwaenchanayo" }, es: { word: "está bien", reading: "片語" }, en: { word: "it's okay", reading: "片語" } } }],
+      es: [{ word: "recomendar", reading: "v. 推薦", meaning: "推薦", hint: "與英文 recommend 幾乎一樣", cross: { ko: { word: "추천", reading: "chucheon" }, ja: { word: "おすすめ", reading: "osusume" }, en: { word: "recommend", reading: "v." } } }, { word: "delicioso", reading: "adj. 好吃", meaning: "好吃", hint: "與英文 delicious 相似", cross: { ko: { word: "맛있다", reading: "masitda" }, ja: { word: "おいしい", reading: "oishii" }, en: { word: "delicious", reading: "adj." } } }, { word: "un momento", reading: "片語", meaning: "等一下", hint: "momento 就是 moment", cross: { ko: { word: "잠깐만", reading: "jamkkanman" }, ja: { word: "ちょっと待って", reading: "chotto matte" }, en: { word: "just a moment", reading: "片語" } } }],
+      en: [{ word: "recommend", reading: "/ˌrekəˈmend/", meaning: "推薦", hint: "問店員推薦說 What do you recommend?", cross: { ko: { word: "추천", reading: "chucheon" }, ja: { word: "おすすめ", reading: "osusume" }, es: { word: "recomendar", reading: "v." } } }, { word: "delicious", reading: "/dɪˈlɪʃəs/", meaning: "好吃", hint: "口語也常說 tasty / yummy", cross: { ko: { word: "맛있다", reading: "masitda" }, ja: { word: "おいしい", reading: "oishii" }, es: { word: "delicioso", reading: "adj." } } }, { word: "hold on", reading: "片語", meaning: "等一下", hint: "比 wait 更自然口語", cross: { ko: { word: "잠깐만", reading: "jamkkanman" }, ja: { word: "ちょっと待って", reading: "chotto matte" }, es: { word: "un momento", reading: "片語" } } }]
+    };
+    const have = {}; getAllVocab(lang).forEach(function (c) { have[c.word] = 1; });
+    const fresh = B[lang].filter(function (c) { return !have[c.word]; }).map(function (c) { return Object.assign({ isAI: true }, c); });
+    generated.vocab[lang] = fresh.concat(generated.vocab[lang]);
+    if (!fresh.length) showToast("內建加碼單字已全部加入，設定 API Key 可無限生成");
+  } else if (kind === "reading") {
+    const L = {
+      ko: [{ text: "오늘 친구와 카페에 갔어요.", reading: "oneul chinguwa kapee gasseoyo.", zh: "今天和朋友去了咖啡廳。" }, { text: "직원에게 메뉴를 추천받았어요.", reading: "jigwonege menyureul chucheonbadasseoyo.", zh: "請店員推薦了菜單。" }, { text: "케이크가 진짜 맛있었어요!", reading: "keikeuga jinjja masisseosseoyo!", zh: "蛋糕真的很好吃！" }],
+      ja: [{ text: "今日は友達とカフェに行きました。", reading: "きょうは ともだちと かふぇに いきました。", zh: "今天和朋友去了咖啡廳。" }, { text: "店員さんにおすすめを聞きました。", reading: "てんいんさんに おすすめを ききました。", zh: "問了店員推薦的餐點。" }, { text: "ケーキがとてもおいしかったです！", reading: "けーきが とても おいしかったです！", zh: "蛋糕非常好吃！" }],
+      es: [{ text: "Hoy fui a una cafetería con un amigo.", reading: "", zh: "今天和朋友去了一間咖啡廳。" }, { text: "El pastel estaba muy delicioso.", reading: "", zh: "蛋糕非常好吃。" }, { text: "Pasamos una tarde muy bonita.", reading: "", zh: "我們度過了美好的下午。" }],
+      en: [{ text: "Today I met a friend at a cozy café.", reading: "", zh: "今天和朋友在舒適的咖啡廳見面。" }, { text: "The barista recommended a seasonal latte.", reading: "", zh: "咖啡師推薦了季節限定拿鐵。" }, { text: "It was so delicious that we stayed for hours!", reading: "", zh: "太好喝了，我們聊了好幾個小時！" }]
+    };
+    generated.readings[lang] = [{ title: "加碼：" + topic, tag: topic, isAI: true, lines: L[lang], keywords: [] }].concat(generated.readings[lang]);
+  } else {
+    const ex = EXTRA_MISSIONS[lang];
+    generated.missions[lang] = [{ title: "加碼：" + topic, role: ex.role, goal: ex.goal, isAI: true, turns: ex.turns, tip: ex.tip }].concat(generated.missions[lang]);
+  }
+  saveGenerated();
+}
+
+/* ===== 8. Modals ===== */
+function closeModal() { const r = document.getElementById("modal-root"); if (r) { r.classList.add("hidden"); r.innerHTML = ""; } }
+function openSettings() {
+  const root = document.getElementById("modal-root"), key = safeGet(API_KEY_STORAGE, ""), model = safeGet(API_MODEL_STORAGE, "gemini-2.5-flash");
+  const opt = function (v, t) { return '<option value="' + v + '"' + (model === v ? " selected" : "") + '>' + t + '</option>'; };
+  root.classList.remove("hidden");
+  root.innerHTML = '<div class="modal-sheet stack"><div class="between"><h3 class="title-lg">⚙️ 設定</h3><button class="icon-btn" ' + D("close") + ' aria-label="關閉">✕</button></div>' +
+    '<div class="card-soft stack-sm"><div class="between"><span class="title-md">🔑 Gemini API Key</span><span class="badge" style="background:' + (key ? "#ECFDF5" : "#FFFBEB") + ';color:' + (key ? "#065F46" : "#92400E") + '">' + (key ? "已設定" : "未設定") + '</span></div>' +
+    '<p class="text-xs">金鑰僅存在本機瀏覽器，並以 HTTP header 傳送。未設定時，「AI 生成」會使用內建加碼內容。</p>' +
+    '<input id="api-key-input" type="password" class="input-field" aria-label="Gemini API Key" placeholder="貼上 AIza... API Key" autocomplete="off" value="' + esc(key) + '" />' +
+    '<select id="api-model-select" class="input-field" aria-label="模型">' + opt("gemini-2.5-flash", "gemini-2.5-flash（推薦，速度快）") + opt("gemini-2.5-pro", "gemini-2.5-pro（內容細緻）") + opt("gemini-2.0-flash", "gemini-2.0-flash") + '</select>' +
+    '<div class="grid-2"><button class="btn btn-accent btn-sm" ' + D("saveKey") + '>儲存並測試</button><button class="btn btn-outline btn-sm" ' + D("clearKey") + '>清除金鑰</button></div></div>' +
+    '<div class="card-soft stack-sm"><div class="between"><span class="title-md">🎯 每日單字目標</span><span class="text-xs">目前可用 ' + getAllVocab(state.activeLang).length + ' 張</span></div>' +
+    '<select id="vocab-goal" class="input-field" aria-label="每日單字目標">' + [3, 5, 10, 15, 20, 30].map(function (n) { return '<option value="' + n + '"' + (vocabGoal() === n ? " selected" : "") + '>' + n + ' 張</option>'; }).join("") + '</select>' +
+    '<p class="text-xs">目標超過可用單字數時，以可用數量為準。想要更多卡片，請擴充 content.js 或用 AI 生成。</p></div>' +
+    '<div class="grid-2"><button class="btn btn-outline btn-sm" ' + D("export") + '>⬇️ 匯出進度</button><button class="btn btn-outline btn-sm" ' + D("importPick") + '>⬆️ 匯入進度</button></div>' +
+    '<input id="import-file" type="file" accept="application/json,.json" class="hidden" />' +
+    '<button class="btn btn-rose btn-full" ' + D("reset") + '>重置今日「' + LANGS[state.activeLang].name + '」進度</button>' +
+    '<button class="btn btn-dark btn-full" ' + D("picker") + '>切換學習語言</button></div>';
+}
+function openGenerate(kind) {
+  const m = LANGS[state.activeLang], hasKey = !!safeGet(API_KEY_STORAGE, "");
+  const titles = { vocab: "✨ 生成 +3 新單字", reading: "📖 生成 +1 新短文", mission: "🎙️ 生成 +1 新口說任務" };
+  const root = document.getElementById("modal-root");
+  root.classList.remove("hidden");
+  root.innerHTML = '<div class="modal-sheet stack"><div class="between"><h3 class="title-lg">' + titles[kind] + '</h3><button class="icon-btn" ' + D("close") + ' aria-label="關閉">✕</button></div>' +
+    '<p class="text-xs">目前語言：<b>' + m.flag + " " + m.name + '</b>。' + (hasKey ? "將呼叫 Gemini 即時生成。" : "尚未設定 API Key，將加入內建加碼內容。") + '</p>' +
+    '<input id="gen-topic" type="text" class="input-field" aria-label="主題" placeholder="主題（選填），例如：咖啡廳、演唱會、旅遊" />' +
+    '<div class="row wrap">' + ["咖啡廳", "旅遊點餐", "便利商店", "追劇閒聊"].map(function (t) { return '<button class="chip" ' + D("topic", t) + '>#' + t + '</button>'; }).join("") + '</div>' +
+    '<button id="gen-btn" class="btn btn-accent btn-full" ' + D("run", kind) + '>' + (hasKey ? "使用 Gemini 生成" : "立即加入加碼內容") + '</button></div>';
+}
+function afterGenerate(kind) {
+  closeModal();
+  if (kind === "vocab") { cardIdx = 0; currentTab = "cards"; }
+  else if (kind === "reading") { readIdx = 0; currentTab = "read"; }
+  else { missionIdx = 0; initSpeakHistory(); currentTab = "speak"; }
+  render();
+}
+function runGenerate(kind) {
+  const lang = state.activeLang, m = LANGS[lang], tEl = document.getElementById("gen-topic");
+  const topic = (tEl ? tEl.value : "").trim().slice(0, 40) || "日常生活";
+  const btn = document.getElementById("gen-btn");
+  if (btn) { btn.disabled = true; btn.textContent = "生成中…"; }
+  if (!(safeGet(API_KEY_STORAGE, "") || "").trim()) { addFallback(kind, lang, topic); afterGenerate(kind); showToast("已加入內建加碼內容（設定 API Key 可無限生成）"); return; }
+  const head = "請為「" + m.name + "(" + lang + ")」主題「" + topic + "」";
+  const prompts = {
+    vocab: head + '生成 3 個單字卡（meaning、hint 用繁體中文），只回傳 JSON 陣列：[{"word":"","reading":"","meaning":"","hint":"","cross":{"ko":{"word":"","reading":""},"ja":{"word":"","reading":""},"es":{"word":"","reading":""},"en":{"word":"","reading":""}}}]',
+    reading: head + '寫一篇 3 句日常短文（zh 用繁體中文），只回傳 JSON 物件：{"title":"","tag":"' + topic + '","lines":[{"text":"","reading":"","zh":""}],"keywords":[{"word":"","mean":""}]}',
+    mission: head + '設計 3 回合口說任務（meaning 用繁體中文），只回傳 JSON 物件：{"title":"","role":"","goal":"","turns":[{"ai":"","reading":"","meaning":"","suggestions":["",""]}],"tip":""}'
+  };
+  callGeminiJSON(prompts[kind]).then(function (data) {
+    if (kind === "vocab") {
+      if (!Array.isArray(data) || !data.length) throw new Error("BAD_SHAPE");
+      generated.vocab[lang] = data.slice(0, 3).map(normVocab).concat(generated.vocab[lang]);
+    } else if (kind === "reading") generated.readings[lang] = [normReading(data)].concat(generated.readings[lang]);
+    else generated.missions[lang] = [normMission(data)].concat(generated.missions[lang]);
+    saveGenerated(); afterGenerate(kind); showToast("✅ Gemini 已生成全新「" + m.name + "」內容！");
+  }).catch(function () { addFallback(kind, lang, topic); afterGenerate(kind); showToast("⚠️ API 連線或格式失敗，已改用內建加碼內容"); });
+}
+
+/* ===== 9. Actions (event delegation via data-act) ===== */
+function exportData() {
+  const blob = new Blob([JSON.stringify({ app: "polydaily", v: 2, state: state, generated: generated }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "polydaily-backup-" + dateKey() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  showToast("已匯出備份（不含 API Key）");
+}
+function importData(file) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = function () {
+    try {
+      const d = JSON.parse(fr.result);
+      if (!d || d.app !== "polydaily" || !d.state || !d.state.progress) throw new Error("BAD");
+      safeSet(STATE_KEY, JSON.stringify(d.state));
+      if (d.generated) safeSet(GEN_KEY, JSON.stringify(d.generated));
+      location.reload();
+    } catch (e) { showToast("匯入失敗：檔案格式不正確"); }
+  };
+  fr.readAsText(file);
+}
+function sendSpeak(text) {
+  const mission = getAllMissions(state.activeLang)[missionIdx];
+  if (!mission || speakDone) return;
+  speakHistory.push({ sender: "user", text: text });
+  if (speakTurn + 1 < mission.turns.length) { speakTurn += 1; speakHistory.push({ sender: "ai", turn: mission.turns[speakTurn] }); }
+  else {
+    speakDone = true;
+    const p = getProg();
+    if (p.speakIds.indexOf(mission.title) < 0) { p.speakIds.push(mission.title); p.speakingDone = p.speakIds.length; commitProgress(); showToast("🎉 口說微任務完成！"); }
+    else showToast("🎉 完成！（此任務今天已計入進度）");
+  }
+  render();
+}
+function startMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast("此環境不支援麥克風辨識，請直接點選上方建議回答"); return; }
+  try {
+    const rec = new SR();
+    rec.lang = LANGS[state.activeLang].tts; rec.interimResults = false;
+    isListening = true; render();
+    rec.onresult = function (e) {
+      const spoken = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+      isListening = false;
+      if (!spoken) { render(); return; }
+      const t = getAllMissions(state.activeLang)[missionIdx].turns[speakTurn];
+      let best = 0; ((t && t.suggestions) || []).forEach(function (s) { best = Math.max(best, similarity(spoken, s)); });
+      const pc = Math.round(best * 100);
+      sendSpeak(spoken);
+      showToast(best >= 0.6 ? "👍 說得很棒！相似度 " + pc + "%" : "相似度 " + pc + "%，可再參考建議回答試一次");
+    };
+    rec.onerror = function () { isListening = false; showToast("無法使用麥克風，請改點建議回答"); render(); };
+    rec.onend = function () { if (isListening) { isListening = false; render(); } };
+    rec.start();
+  } catch (e) { isListening = false; showToast("無法啟動語音辨識"); render(); }
+}
+const ACT = {
+  picker: function () { closeModal(); state.activeLang = null; saveState(); render(); },
+  lang: function (c) {
+    state.activeLang = c; saveState();
+    cardIdx = 0; crossPeekOpen = false; againQueue = []; labIdx = 0; selectedBlock = null; readIdx = 0; missionIdx = 0;
+    initSpeakHistory(); currentTab = "today"; render(); showToast("已進入 " + LANGS[c].flag + " " + LANGS[c].name + " 專注模式");
+  },
+  tab: function (t) { currentTab = t; if (t === "speak" && !speakHistory.length) initSpeakHistory(); render(); },
+  speak: speakText,
+  next: function (flag) {
+    const list = getAllVocab(state.activeLang), cur = list[cardIdx];
+    if (flag === "1" && cur) {
+      const p = getProg();
+      if (p.vocabIds.indexOf(cur.word) < 0) { p.vocabIds.push(cur.word); p.vocabDone = p.vocabIds.length; commitProgress(); showToast("記住了！今日單字 +1"); }
+      else showToast("這張今天已經記過了");
+      againQueue = againQueue.filter(function (a) { return a.word !== cur.word; });
+    } else if (cur && !againQueue.some(function (a) { return a.word === cur.word; })) againQueue.push({ word: cur.word, due: 3 });
+    againQueue.forEach(function (a) { a.due -= 1; });
+    const di = againQueue.findIndex(function (a) { return a.due <= 0; });
+    if (di >= 0) {
+      const w = againQueue.splice(di, 1)[0].word, ix = list.findIndex(function (c) { return c.word === w; });
+      cardIdx = ix >= 0 ? ix : (cardIdx + 1) % list.length;
+    } else cardIdx = (cardIdx + 1) % list.length;
+    crossPeekOpen = false; render();
+  },
+  peek: function () { crossPeekOpen = !crossPeekOpen; render(); },
+  lab: function (i) { labIdx = +i; selectedBlock = null; render(); },
+  block: function (b) { selectedBlock = b; render(); },
+  done: function (label) {
+    const p = getProg(), key = label + ":" + (label === "短文閱讀" ? readIdx : labIdx);
+    if (p.readLabIds.indexOf(key) >= 0) { showToast("這項今天已完成過了"); return; }
+    p.readLabIds.push(key); p.readLabDone = p.readLabIds.length; commitProgress();
+    showToast("已完成" + label + "！進度環已更新 🎉"); render();
+  },
+  read: function (i) { readIdx = +i; render(); },
+  pinyin: function () { readShowPinyin = !readShowPinyin; render(); },
+  zh: function () { readShowZh = !readShowZh; render(); },
+  mission: function (i) { missionIdx = +i; initSpeakHistory(); render(); },
+  hint: function (i) { speakHints[i] = !speakHints[i]; render(); },
+  say: sendSpeak,
+  restart: function () { initSpeakHistory(); render(); },
+  mic: startMic,
+  settings: openSettings,
+  gen: openGenerate,
+  close: closeModal,
+  topic: function (t) { const el = document.getElementById("gen-topic"); if (el) el.value = t; },
+  run: runGenerate,
+  saveKey: function () {
+    const key = ((document.getElementById("api-key-input") || {}).value || "").trim();
+    const model = (document.getElementById("api-model-select") || {}).value || "gemini-2.5-flash";
+    if (!key) { showToast("請輸入有效的 Gemini API Key"); return; }
+    safeSet(API_KEY_STORAGE, key); safeSet(API_MODEL_STORAGE, model);
+    showToast("正在測試 Gemini API 連線…");
+    callGeminiJSON('請只回傳 JSON：{"ok":true}').then(function () { showToast("✅ Gemini API 連線成功！"); openSettings(); })
+      .catch(function () { showToast("⚠️ 金鑰已儲存，但測試失敗，請確認金鑰或網路"); openSettings(); });
+  },
+  clearKey: function () { safeRemove(API_KEY_STORAGE); showToast("已清除金鑰，改用內建加碼內容"); openSettings(); },
+  setGoal: function (v) {
+    state.vocabGoal = Math.max(1, Math.min(50, parseInt(v, 10) || 3));
+    const n = getAllVocab(state.activeLang).length;
+    commitProgress(); render();
+    showToast(state.vocabGoal > n ? "目標已設為 " + state.vocabGoal + " 張，目前只有 " + n + " 張可用，先以 " + n + " 張計算" : "每日單字目標：" + state.vocabGoal + " 張");
+  },
+  export: exportData,
+  importPick: function () { const f = document.getElementById("import-file"); if (f) f.click(); },
+  reset: function () { state.progress[state.activeLang] = emptyProg(); saveState(); closeModal(); render(); showToast("已重置今日進度"); }
+};
+document.getElementById("app").addEventListener("click", function (e) {
+  const bd = e.target.id === "modal-root" ? e.target : null;
+  if (bd) { closeModal(); return; }
+  const el = e.target.closest("[data-act]");
+  if (!el || !ACT[el.dataset.act]) return;
+  ACT[el.dataset.act](el.dataset.a, el.dataset.b);
+});
+document.getElementById("app").addEventListener("change", function (e) {
+  if (e.target.id === "import-file") importData(e.target.files && e.target.files[0]);
+  if (e.target.id === "vocab-goal") ACT.setGoal(e.target.value);
+});
+
+/* ===== 10. Modal a11y (focus, Esc, Tab trap) & bootstrap ===== */
+let lastFocus = null;
+const modalRoot = document.getElementById("modal-root");
+new MutationObserver(function () {
+  if (modalRoot.classList.contains("hidden") || !modalRoot.firstElementChild) { if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} lastFocus = null; } return; }
+  const sheet = modalRoot.firstElementChild;
+  sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true");
+  if (!modalRoot.contains(document.activeElement)) {
+    if (!lastFocus) lastFocus = document.activeElement;
+    const f = sheet.querySelector("input,select,button"); if (f) f.focus();
+  }
+}).observe(modalRoot, { childList: true, attributes: true, attributeFilter: ["class"] });
+document.addEventListener("keydown", function (e) {
+  if (modalRoot.classList.contains("hidden")) return;
+  if (e.key === "Escape") { closeModal(); return; }
+  if (e.key !== "Tab") return;
+  const f = modalRoot.querySelectorAll("button,input,select");
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { const before = state.lastDate; rollover(); if (before !== state.lastDate) render(); } });
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } catch (e) {} }
+
+try {
+  if (state.activeLang && LANGS[state.activeLang]) initSpeakHistory();
+  render();
+} catch (err) {
+  document.getElementById("main-content").innerHTML = '<div class="card"><h2 class="title-lg">載入發生錯誤</h2><p class="text-sm">' + esc(err.message) + '</p></div>';
+}
+})();
+</script>
+</body>
+</html>
